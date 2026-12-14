@@ -9,6 +9,7 @@ This project participates in **Winter of Code Social (WOCS) 2026**. Please read 
 ## 📋 Table of Contents
 
 - [WOCS 2026 Participation](#-wocs-2026-participation)
+- [Contribution Flow (Star → Issue → PR → Merge)](#-contribution-flow-star--issue--pr--merge)
 - [Setup Instructions](#-setup-instructions)
 - [How to Request or Claim Issues](#-how-to-request-or-claim-issues)
 - [Contribution & Pull Request Process](#-contribution--pull-request-process)
@@ -28,6 +29,19 @@ This project participates in **Winter of Code Social (WOCS) 2026**. Please read 
    - `wocs` + `level 3` — Complex or substantial architectural/feature/performance contributions (**11 points**)
 
 > Note: Difficulty labels are assigned and finalized by Project Admins or Mentors before a PR is merged.
+
+---
+
+## ⭐ Contribution Flow (Star → Issue → PR → Merge)
+
+Every contribution follows this 4-step workflow:
+
+1. **Star the Repository:** Give ⭐ [`Kuldeeep18/Smart-Link-Intelligence`](https://github.com/Kuldeeep18/Smart-Link-Intelligence) a star on GitHub and fork it to your account.
+2. **Open a New Issue (or Claim an Open One):**
+   - **New bug or feature:** If the change isn't covered yet, **open a new issue first** using our Bug Report or Feature Request template and wait for maintainer review (`wocs` label) and assignment before writing code.
+   - **Existing issue:** Browse open `wocs`-labeled issues, comment `/assign`, and confirm you are assigned (one open issue per contributor at a time).
+3. **Raise a Pull Request:** Branch from `dev`, make focused changes, test locally, and open a PR against **`dev`** linking `Closes #<issue-number>`.
+4. **Get Merged:** Once CI checks pass and review/automation checks succeed, your PR gets merged into `dev`!
 
 ---
 
@@ -75,11 +89,12 @@ This project participates in **Winter of Code Social (WOCS) 2026**. Please read 
 
 ## 🙋 How to Request or Claim Issues
 
-1. Browse open issues in the **[Issues tab](https://github.com/Kuldeeep18/Smart-Link-Intelligence/issues)**. Only issues labelled `wocs` can be claimed. New ones are published every 3 days.
-2. Check that the issue is **unassigned** and does not already have an active PR linked to it.
-3. Comment **`/assign`** on the issue (for `level 2` or `level 3` issues, add a short outline of your approach). The bot assigns it to you right away if it's free.
-4. **One issue at a time:** the bot won't assign a second issue while you still have an open one. Finish it, or comment on it to give it up.
-5. **Stay active:** If you get stuck, ask in the issue comments or the Discord project forum. Inactive issues may be unassigned after a few days without updates so someone else can pick them up.
+1. **Star the repository first** (⭐ [`Kuldeeep18/Smart-Link-Intelligence`](https://github.com/Kuldeeep18/Smart-Link-Intelligence)) so you can follow updates and support the project.
+2. Browse open issues in the **[Issues tab](https://github.com/Kuldeeep18/Smart-Link-Intelligence/issues)** (only issues labelled `wocs` can be claimed; new ones are published every 3 days), or **open a new issue first** if you found an unreported bug or improvement and wait for maintainer approval/`wocs` labelling.
+3. Check that the issue is **unassigned** and does not already have an active PR linked to it.
+4. Comment **`/assign`** on the issue (for `level 2` or `level 3` issues, add a short outline of your approach). The bot assigns it to you right away if it's free.
+5. **One issue at a time:** the bot won't assign a second issue while you still have an open one. Finish it, or comment on it to give it up.
+6. **Stay active:** If you get stuck, ask in the issue comments or the Discord project forum. Inactive issues may be unassigned after a few days without updates so someone else can pick them up.
 
 ---
 
