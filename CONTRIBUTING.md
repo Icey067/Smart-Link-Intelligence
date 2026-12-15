@@ -37,9 +37,9 @@ This project participates in **Winter of Code Social (WOCS) 2026**. Please read 
 Every contribution follows this 4-step workflow:
 
 1. **Star the Repository:** Give ⭐ [`Kuldeeep18/Smart-Link-Intelligence`](https://github.com/Kuldeeep18/Smart-Link-Intelligence) a star on GitHub and fork it to your account.
-2. **Open a New Issue (or Claim an Open One):**
-   - **New bug or feature:** If the change isn't covered yet, **open a new issue first** using our Bug Report or Feature Request template and wait for maintainer review (`wocs` label) and assignment before writing code.
-   - **Existing issue:** Browse open `wocs`-labeled issues, comment `/assign`, and confirm you are assigned (one open issue per contributor at a time).
+2. **Create a New Issue (or Claim an Open One):**
+   - **Create your own issue → star → submit a PR:** If you found a genuine new bug, missing test, doc gap, or enhancement that isn't covered yet, you can **create a new issue yourself** (using the Bug Report or Feature Request template), **⭐ star the repo**, and **open a Pull Request against `dev`** linking `Closes #<issue-number>`! (Maintainers review new issues for the `wocs` label before merge.)
+   - **Claim an existing issue:** Browse open `wocs`-labeled issues, comment `/assign`, and confirm you are assigned (one open issue per contributor at a time).
 3. **Raise a Pull Request:** Branch from `dev`, make focused changes, test locally, and open a PR against **`dev`** linking `Closes #<issue-number>`.
 4. **Get Merged:** Once CI checks pass and review/automation checks succeed, your PR gets merged into `dev`!
 
@@ -90,7 +90,7 @@ Every contribution follows this 4-step workflow:
 ## 🙋 How to Request or Claim Issues
 
 1. **Star the repository first** (⭐ [`Kuldeeep18/Smart-Link-Intelligence`](https://github.com/Kuldeeep18/Smart-Link-Intelligence)) so you can follow updates and support the project.
-2. Browse open issues in the **[Issues tab](https://github.com/Kuldeeep18/Smart-Link-Intelligence/issues)** (only issues labelled `wocs` can be claimed; new ones are published every 3 days), or **open a new issue first** if you found an unreported bug or improvement and wait for maintainer approval/`wocs` labelling.
+2. Browse open issues in the **[Issues tab](https://github.com/Kuldeeep18/Smart-Link-Intelligence/issues)** (only issues labelled `wocs` can be claimed via the bot; new ones are published every 3 days), or **create a new issue yourself** if you found an unreported bug, missing test, or useful improvement — you can star the repo and submit a PR right away linking `Closes #<issue-number>` (a maintainer will review and label/assign it for WOCS).
 3. Check that the issue is **unassigned** and does not already have an active PR linked to it.
 4. Comment **`/assign`** on the issue (for `level 2` or `level 3` issues, add a short outline of your approach). The bot assigns it to you right away if it's free.
 5. **One issue at a time:** the bot won't assign a second issue while you still have an open one. Finish it, or comment on it to give it up.
@@ -170,7 +170,7 @@ Smart Link Intelligence **allows AI-assisted contributions with specific restric
 - **Prohibited:** Blindly submitting unreviewed AI-generated code or opening spam PRs. Violations may be closed and reported to Team Code Social, which can result in a WOCS point reset.
 
 ### Creating New Issues
-If you spot a new bug or want to suggest an enhancement, use the repository's **Bug Report** or **Feature Request** issue templates and provide clear reproduction steps and expected outcomes. Do not create duplicate or trivial issues solely for leaderboard activity.
+Contributors are welcome to **create a new issue, ⭐ star the repository, and submit a Pull Request** (`Closes #<issue-number>`) for genuine new bugs, tests, docs, or feature enhancements. Use the repository's **Bug Report** or **Feature Request** issue templates with clear reproduction steps and expected outcomes — do not create duplicate or trivial issues solely for leaderboard activity. Maintainers will review and apply the appropriate `wocs` / level labels and assignment so your contribution counts properly.
 
 ---
 
