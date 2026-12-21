@@ -7,8 +7,9 @@ GitHub through the `gh` CLI.
 Issue comments
   - Welcomes first-time commenters.
   - Assigns a `wocs` issue when someone comments `/assign` (or "I'd like to work
-    on this"), as long as it is unassigned and they have no other open
-    assigned issue (one issue per contributor at a time).
+    on this"), as long as it is unassigned; if they already hold another open
+    assigned issue with no open linked PR, that earlier assignment is cancelled
+    and switched to the new issue (one issue per contributor at a time).
 
 Pull requests (auto-merge into the contribution branch, `dev`)
   - PRs opened against `main` are moved to `dev`; `main` is maintainer-only.
@@ -144,6 +145,21 @@ def has_marker(comments: list[dict[str, Any]], marker: str) -> bool:
     return any(marker in (c.get("body") or "") for c in comments)
 
 
+def assignee_has_open_pr_for_issue(
+    open_prs: list[dict[str, Any]],
+    issue_number: int,
+    username: str,
+) -> bool:
+    target = username.lower()
+    for pr in open_prs:
+        author = ((pr.get("author") or {}).get("login") or "").lower()
+        if author != target:
+            continue
+        if issue_number in extract_linked_issue_numbers(pr.get("body") or "", pr.get("title") or ""):
+            return True
+    return False
+
+
 def evaluate_ci_checks(
     check_runs: list[dict[str, Any]],
     required_checks: tuple[str, ...] = REQUIRED_CI_CHECK_NAMES,
@@ -265,6 +281,10 @@ class GitHubClient:
         self.mutate(f"Assign #{number} to @{username}",
                     ["issue", "edit", str(number), "--repo", self.repo, "--add-assignee", username])
 
+    def unassign(self, number: int, username: str) -> None:
+        self.mutate(f"Unassign @{username} from #{number}",
+                    ["issue", "edit", str(number), "--repo", self.repo, "--remove-assignee", username])
+
     def add_labels(self, number: int, labels: list[str]) -> None:
         if labels:
             self.mutate(f"Label #{number} with {labels}",
@@ -337,21 +357,42 @@ def handle_issue_comment(client: GitHubClient, number: int, commenter: str, comm
         return
 
     open_assigned = [i for i in client.get_open_assigned_issues(commenter) if i.get("number") != number]
+    switched_from: list[int] = []
     if open_assigned:
-        marker = f"{MARKER_PREFIX}one-issue-limit:@{user} -->"
-        if not has_marker(comments, marker):
-            nums = ", ".join(f"#{i['number']}" for i in open_assigned[:3])
-            client.comment(number, (
-                f"{marker}\n"
-                f"Hi @{commenter} 👋 — you already have an open assigned issue ({nums}). We assign **one issue at a "
-                "time** to keep things fair. Finish that one (or comment there to give it up), then `/assign` here."
+        open_prs = client.get_open_prs()
+        with_pr = [i for i in open_assigned if assignee_has_open_pr_for_issue(open_prs, i["number"], commenter)]
+        without_pr = [i for i in open_assigned if not assignee_has_open_pr_for_issue(open_prs, i["number"], commenter)]
+        if with_pr:
+            marker = f"{MARKER_PREFIX}one-issue-limit:@{user} -->"
+            if not has_marker(comments, marker):
+                nums = ", ".join(f"#{i['number']}" for i in with_pr[:3])
+                client.comment(number, (
+                    f"{marker}\n"
+                    f"Hi @{commenter} 👋 — you already have an open assigned issue with an active PR ({nums}). "
+                    "We assign **one issue at a time** to keep things fair. Finish that PR first, then `/assign` here."
+                ))
+            return
+        for old_issue in without_pr:
+            old_num = old_issue["number"]
+            client.unassign(old_num, commenter)
+            switched_from.append(old_num)
+            client.comment(old_num, (
+                f"{MARKER_PREFIX}switched-from:@{user}:{number} -->\n"
+                f"Hi @{commenter} 👋 — because you requested assignment on **#{number}** without an open PR here, "
+                f"your assignment on **#{old_num}** has been automatically **cancelled** so another contributor can pick it up.\n\n"
+                "*(Per our 1-issue-at-a-time rule in `MERGING_RULES.md`.)*"
             ))
-        return
 
+    handoff_note = (
+        f"*(Your previous assignment on {', '.join(f'#{n}' for n in switched_from)} without an open PR was automatically cancelled and switched here.)*\n\n"
+        if switched_from
+        else ""
+    )
     client.assign(number, commenter)
     client.comment(number, (
         f"{MARKER_PREFIX}assigned:@{user} -->\n"
         f"Hi @{commenter} 👋 — you're **assigned** to this issue! ✅\n\n"
+        f"{handoff_note}"
         "Before opening your pull request:\n"
         f"- 🔀 Branch from `{CONTRIB_BRANCH}` in your fork and open the PR against `{CONTRIB_BRANCH}`.\n"
         f"- 🔗 Put `Closes #{number}` in the PR description and fill in the template.\n"

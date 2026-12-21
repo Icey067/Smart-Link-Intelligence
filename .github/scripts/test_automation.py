@@ -73,6 +73,84 @@ class CiTests(unittest.TestCase):
         self.assertEqual(ca.evaluate_ci_checks(runs, self.REQ)[0], "fail")
 
 
+class SwitchAssignmentTests(unittest.TestCase):
+    class _FakeClient:
+        def __init__(self, issues, open_assigned=None, open_prs=None):
+            self.owner = "kuldeeep18"
+            self.issues = issues
+            self.open_assigned = open_assigned or {}
+            self.open_prs = open_prs or []
+            self.comments_by_issue = {}
+            self.assigned = []
+            self.unassigned = []
+            self.posted = []
+
+        def get_issue(self, number):
+            return self.issues.get(number)
+
+        def get_comments(self, number):
+            return self.comments_by_issue.get(number, [])
+
+        def get_open_assigned_issues(self, username):
+            return self.open_assigned.get(username.lower(), [])
+
+        def get_open_prs(self):
+            return self.open_prs
+
+        def is_contributor(self, username):
+            return True
+
+        def assign(self, number, username):
+            self.assigned.append((number, username))
+
+        def unassign(self, number, username):
+            self.unassigned.append((number, username))
+
+        def comment(self, number, body):
+            self.posted.append((number, body))
+            self.comments_by_issue.setdefault(number, []).append({"body": body})
+
+    def test_switches_when_previous_issue_has_no_open_pr(self):
+        client = self._FakeClient(
+            issues={
+                10: {"number": 10, "state": "open", "labels": [{"name": "wocs"}], "assignees": [{"login": "alice"}]},
+                11: {"number": 11, "state": "open", "labels": [{"name": "wocs"}], "assignees": []},
+            },
+            open_assigned={"alice": [{"number": 10}]},
+        )
+        ca.handle_issue_comment(client, 11, "alice", "User", "/assign")
+        self.assertEqual(client.unassigned, [(10, "alice")])
+        self.assertEqual(client.assigned, [(11, "alice")])
+        self.assertTrue(any(n == 10 and "cancelled" in body for n, body in client.posted))
+        self.assertTrue(any(n == 11 and "#10" in body and "**assigned**" in body for n, body in client.posted))
+
+    def test_keeps_previous_issue_when_open_pr_exists(self):
+        client = self._FakeClient(
+            issues={
+                10: {"number": 10, "state": "open", "labels": [{"name": "wocs"}], "assignees": [{"login": "alice"}]},
+                11: {"number": 11, "state": "open", "labels": [{"name": "wocs"}], "assignees": []},
+            },
+            open_assigned={"alice": [{"number": 10}]},
+            open_prs=[{"number": 99, "title": "fix: ten", "author": {"login": "alice"}, "body": "Closes #10"}],
+        )
+        ca.handle_issue_comment(client, 11, "alice", "User", "/assign")
+        self.assertEqual(client.unassigned, [])
+        self.assertEqual(client.assigned, [])
+        self.assertIn("active PR", client.posted[0][1])
+
+    def test_already_assigned_target_does_not_cancel_previous(self):
+        client = self._FakeClient(
+            issues={
+                10: {"number": 10, "state": "open", "labels": [{"name": "wocs"}], "assignees": [{"login": "alice"}]},
+                11: {"number": 11, "state": "open", "labels": [{"name": "wocs"}], "assignees": [{"login": "bob"}]},
+            },
+            open_assigned={"alice": [{"number": 10}]},
+        )
+        ca.handle_issue_comment(client, 11, "alice", "User", "/assign")
+        self.assertEqual(client.unassigned, [])
+        self.assertEqual(client.assigned, [])
+
+
 class PublisherTests(unittest.TestCase):
     def test_parse(self):
         title, labels, body = pi.parse_queue_file(
