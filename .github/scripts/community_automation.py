@@ -174,6 +174,8 @@ def evaluate_ci_checks(
 
     for name, run in by_name.items():
         if run.get("status") == "completed" and run.get("conclusion") not in ("success", "neutral", "skipped"):
+            if name.lower() == "wocs pre-merge label check":
+                return "pending", "Waiting for maintainer to apply WOCS labels."
             return "fail", f"CI check `{name}` finished with `{run.get('conclusion')}`."
 
     for req in required_checks:

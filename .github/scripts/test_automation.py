@@ -72,6 +72,14 @@ class CiTests(unittest.TestCase):
         runs = [self.run_("check (3.10)", conclusion="failure"), self.run_("check (3.13)", status="queued", conclusion=None)]
         self.assertEqual(ca.evaluate_ci_checks(runs, self.REQ)[0], "fail")
 
+    def test_label_check_failure_waits_as_pending(self):
+        runs = [
+            self.run_("check (3.10)"),
+            self.run_("check (3.13)"),
+            self.run_("WOCS Pre-Merge Label Check", conclusion="failure"),
+        ]
+        self.assertEqual(ca.evaluate_ci_checks(runs, self.REQ)[0], "pending")
+
 
 class SwitchAssignmentTests(unittest.TestCase):
     class _FakeClient:
